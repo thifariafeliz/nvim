@@ -1,5 +1,7 @@
 return {
-    'romgrk/barbar.nvim',
+  {'romgrk/barbar.nvim',
+  version = false,
+  lazy = false,
     dependencies = {
       'lewis6991/gitsigns.nvim', -- OPTIONAL: for git status
       'nvim-tree/nvim-web-devicons', -- OPTIONAL: for file icons
@@ -11,6 +13,5 @@ return {
       -- insert_at_start = true,
       -- …etc.
     },
-    version = '^1.9.1', -- optional: only update when a new 1.x version is released
-    event = "BufReadPost",
-  } 
+  },
+}

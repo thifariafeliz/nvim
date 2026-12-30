@@ -30,7 +30,7 @@ require("lazy").setup({
   require("plugins.outline"),
   require("plugins.markview"),
   require("plugins.rustacean"),
-  require("plugins.smart_splits"),
+  -- require("plugins.smart_splits"),
   require("plugins.snacks"),
   require("plugins.telescope"),
   require("plugins.themery"),
@@ -42,6 +42,7 @@ require("lazy").setup({
   require("plugins.yuck"),
   require("plugins.codediff"),
   -- require("plugins.obsidian"),
+  -- require("plugins.tabby"),
 
 
   { "xiyaowong/transparent.nvim", lazy = false },
@@ -50,3 +51,25 @@ require("lazy").setup({
 }, {
         defaults = { lazy = true },
 })
+
+-- Força o barbar.nvim a atualizar as cores quando o tema mudar
+vim.api.nvim_create_autocmd("ColorScheme", {
+  pattern = "*",
+  callback = function()
+    -- Lista de todos os grupos de destaque que controlam o fundo das abas
+    local highlight_groups = {
+      "BufferCurrent",
+      "BufferVisible",
+      "BufferInactive",
+      "BufferAlternate",
+      "BufferTabpageFill",
+    }
+
+    -- Itera sobre a lista e define o fundo como transparente ('none') para cada um
+    for _, group in ipairs(highlight_groups) do
+      vim.api.nvim_set_hl(0, group, { bg = "none" })
+    end
+  end,
+})
+
+
