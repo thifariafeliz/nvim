@@ -53,23 +53,35 @@ require("lazy").setup({
 })
 
 -- Força o barbar.nvim a atualizar as cores quando o tema mudar
+-- Garante que os destaques do barbar.nvim sejam atualizados após a troca de tema
 vim.api.nvim_create_autocmd("ColorScheme", {
   pattern = "*",
   callback = function()
-    -- Lista de todos os grupos de destaque que controlam o fundo das abas
-    local highlight_groups = {
-      "BufferCurrent",
-      "BufferVisible",
-      "BufferInactive",
-      "BufferAlternate",
-      "BufferTabpageFill",
-    }
+    -- Agenda a execução para depois que todos os outros handlers de ColorScheme rodarem
+    vim.schedule(function()
+      -- Opção 1: Tentar forçar o barbar.nvim a recalcular seus destaques
+      local ok, highlight_module = pcall(require, "barbar.highlight")
+      if ok and highlight_module.resetup then
+        highlight_module.resetup()
+      end
 
-    -- Itera sobre a lista e define o fundo como transparente ('none') para cada um
-    for _, group in ipairs(highlight_groups) do
-      vim.api.nvim_set_hl(0, group, { bg = "none" })
-    end
+      -- Opção 2: Mapeamento manual e explícito para os grupos de destaque mais comuns
+      -- Use as cores do seu tema Noctalia (que é baseado no tokyonight)
+      -- Exemplo: mapeando para grupos de destaque do tokyonight
+      local hl_map = {
+        BufferCurrent = "TabLineSel",
+        BufferVisible = "TabLine",
+        BufferInactive = "TabLine",
+        BufferAlternate = "TabLine",
+        BufferTabpageFill = "TabLineFill",
+      }
+
+      for barbar_group, theme_group in pairs(hl_map) do
+        local theme_hl = vim.api.nvim_get_hl(0, { name = theme_group, link = false })
+        if next(theme_hl) then -- Garante que o grupo do tema existe e tem definições
+          vim.api.nvim_set_hl(0, barbar_group, theme_hl)
+        end
+      end
+    end)
   end,
 })
-
-
